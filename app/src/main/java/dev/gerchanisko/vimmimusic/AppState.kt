@@ -41,7 +41,7 @@ sealed interface Sheet {
     data class AddTo(val tracks: List<Track>) : Sheet
 }
 
-class AppState(val library: Library, val history: History, val player: PlayerStore, private val scope: CoroutineScope) {
+class AppState(val library: Library, val history: History, val player: PlayerStore, private val scope: CoroutineScope, val updater: AppUpdater) {
     var tab by mutableStateOf(TabId.Home)
     private val stacks = TabId.entries.associateWith { mutableStateListOf<Screen>() }
     val stack get() = stacks.getValue(tab)

@@ -184,6 +184,13 @@ private fun SettingsSheet() {
             message?.let { Text(it, fontWeight = FontWeight.SemiBold) }
             PosterHeading("O aplikaci", Modifier.padding(top = 16.dp), 17)
             Text("Verze ${BuildConfig.VERSION_NAME}")
+            if (app.updater.release != null) UpdateBanner()
+            else {
+                OutlinedButton({ app.updater.check() }, Modifier.fillMaxWidth(), enabled = app.updater.phase == AppUpdater.Phase.Idle) {
+                    Text(if (app.updater.phase == AppUpdater.Phase.Checking) "Hledá se…" else "Zkontrolovat aktualizace", color = Color.White)
+                }
+                app.updater.message?.let { Text(it, fontWeight = FontWeight.SemiBold) }
+            }
             Text("Hudba jde přímo z YouTube Music. Postaveno na driftu (GPL-3.0).", color = Muted, fontSize = 14.sp)
         }
     }

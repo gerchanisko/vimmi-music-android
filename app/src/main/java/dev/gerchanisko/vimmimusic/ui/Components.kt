@@ -96,6 +96,28 @@ fun PosterHeading(text: String, modifier: Modifier = Modifier, size: Int = 22) {
     }
 }
 
+/** Pruh s novou verzí; bez ní nic. */
+@Composable
+fun UpdateBanner(modifier: Modifier = Modifier) {
+    val updater = LocalApp.current.updater
+    val release = updater.release ?: return
+    val busy = updater.phase != AppUpdater.Phase.Ready
+    Column(modifier.fillMaxWidth().background(Red).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("NOVÁ VERZE ${release.name}", style = display(18), color = Ink)
+        if (release.notes.isNotEmpty()) Text(release.notes, color = Ink, fontSize = 14.sp)
+        Text("Appka se při instalaci zavře, playlisty zůstanou.", color = Ink, fontSize = 14.sp)
+        updater.message?.let { Text(it, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        Button({ updater.install() }, Modifier.padding(top = 4.dp), enabled = !busy,
+            colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White, disabledContainerColor = Ink, disabledContentColor = Color.White)) {
+            Text(when (updater.phase) {
+                AppUpdater.Phase.Ready -> "Aktualizovat"
+                AppUpdater.Phase.Installing -> "Instaluje se…"
+                else -> "Stahuje se…"
+            })
+        }
+    }
+}
+
 @Composable
 fun GlassButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, size: Dp = 48.dp, iconSize: Dp = 24.dp,
                 tint: Color = Color.White.copy(alpha = .11f), iconTint: Color = Color.White, enabled: Boolean = true, onClick: () -> Unit) {

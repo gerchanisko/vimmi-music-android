@@ -41,12 +41,16 @@ class MainActivity : ComponentActivity() {
     /** Připojený ovladač rozběhne službu, která drží hudbu na pozadí. */
     override fun onStart() {
         super.onStart()
+        state.updater.inForeground = true
+        state.updater.checkQuietly()
         controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
     }
 
     override fun onStop() {
         controller?.let(MediaController::releaseFuture)
         controller = null
+        state.updater.inForeground = false
+        if (!isChangingConfigurations) state.updater.installIfIdle(state.player.isPlaying)
         super.onStop()
     }
 }

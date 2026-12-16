@@ -42,6 +42,20 @@ class LiveTest {
         }
     }
 
+    /** Vadná id návštěvníka: skladby z YouTube Music musí projít pokaždé, i po výměně id. */
+    @Test fun visitors() = runBlocking {
+        val ids = YTMusic.searchSongs("Daft Punk Discovery").tracks.take(3).map { it.id }
+        repeat(8) {
+            StreamResolver.forgetVisitor()
+            for (id in ids) {
+                StreamResolver.invalidate(id)
+                val request = Request.Builder().url(StreamResolver.url(id)).header("User-Agent", StreamResolver.AGENT).build()
+                StreamResolver.audio.newCall(request).execute().use { r -> assertEquals(206, r.code) }
+            }
+        }
+        println("VISITORS ok")
+    }
+
     @Test fun library() {
         val file = File.createTempFile("playlists", ".json").apply { delete() }
         val t = Track("aaaaaaaaaaa", "Vltava", "Smetana", listOf("Smetana"), "Má vlast", 712)

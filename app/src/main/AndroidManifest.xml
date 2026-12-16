@@ -5,8 +5,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- aktualizace z webu: první potvrdí uživatel, další jdou na Androidu 12+ bez ptaní -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
+        android:usesCleartextTraffic="${cleartext}"
         android:name=".VimmiApp"
         android:label="Vimmi Music"
         android:icon="@mipmap/ic_launcher"
@@ -31,6 +35,8 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <receiver android:name=".InstallReceiver" android:exported="false" />
 
         <service
             android:name=".PlaybackService"

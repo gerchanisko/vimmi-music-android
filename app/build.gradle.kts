@@ -17,8 +17,12 @@ android {
         applicationId = "dev.gerchanisko.vimmimusic"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (findProperty("testCode") as String?)?.toInt() ?: 2
+        versionName = "1.1"
+        // jiná adresa jen na zkoušení aktualizací: -PupdateUrl=http://10.0.2.2:8123/version.json
+        val testUrl = findProperty("updateUrl") as String?
+        buildConfigField("String", "UPDATE_URL", "\"${testUrl ?: "https://gerchanisko.github.io/vimmi-music/version.json"}\"")
+        manifestPlaceholders["cleartext"] = testUrl != null
     }
     signingConfigs {
         if (keys.isNotEmpty()) create("release") {

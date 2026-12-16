@@ -56,6 +56,7 @@ fun HomeScreen() {
                 Box(Modifier.fillMaxWidth().height(3.dp).background(Color.White))
             }
         }
+        if (app.updater.release != null) item { UpdateBanner(Modifier.padding(horizontal = 16.dp)) }
         val lists = app.library.summaries.filter { it.count > 0 || !it.isLiked }.take(8)
         if (lists.isNotEmpty()) item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

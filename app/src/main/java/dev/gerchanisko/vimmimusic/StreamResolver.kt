@@ -42,7 +42,7 @@ object StreamResolver {
             running.getOrPut(id) {
                 scope.async(start = CoroutineStart.LAZY) {
                     try {
-                        pickAudio(player(id)).also { cache[id] = Entry(it, expiry(it)) }
+                        playable(id).also { cache[id] = Entry(it, expiry(it)) }
                     } finally {
                         running.remove(id)
                     }
@@ -54,7 +54,31 @@ object StreamResolver {
 
     fun invalidate(id: String) { cache.remove(id) }
 
+    /** Pro test: příště si říct o nové id. */
+    internal fun forgetVisitor() { visitor = null }
+
     fun isCached(id: String) = cache[id]?.let { it.expires > System.currentTimeMillis() } == true
+
+    /**
+     * Adresa, kterou YouTube opravdu vydá. Zhruba třetina id návštěvníka je natrvalo vadná: adresu dostane,
+     * ale zvuk skladby z YouTube Music skončí chybou 403. Pomůže jen jiné id.
+     */
+    private suspend fun playable(id: String): String {
+        repeat(6) {
+            val url = pickAudio(player(id))
+            val used = visitor
+            if (!refused(url)) return url
+            if (visitor == used) visitor = null
+        }
+        throw Failure("YouTube teď skladbu odmítá vydat, zkus to za chvíli.")
+    }
+
+    /** Ptá se na celý soubor (malý rozsah projde i s vadným id), tělo se ale nestahuje. */
+    private fun refused(url: String): Boolean = try {
+        audio.newCall(Request.Builder().url(url).header("User-Agent", AGENT).build()).execute().use { it.code == 403 }
+    } catch (e: java.io.IOException) {
+        false // výpadek sítě ohlásí přehrávač
+    }
 
     /** Název, kanál a délka jednoho videa. */
     suspend fun details(id: String): Track {
