@@ -89,16 +89,17 @@ object StreamResolver {
     }
 
     private suspend fun player(id: String): JSONObject {
-        for (attempt in 0..1) {
+        for (attempt in 0 until 5) {
+            if (attempt > 0) kotlinx.coroutines.delay(attempt * 400L)
             if (visitor == null || attempt > 0) visitor = runCatching { fetchVisitor() }.getOrNull()
             val json = request(id, visitor)
             val status = YTMusic.at(json, "playabilityStatus", "status") as? String
             if (status == "OK") return json
-            if (status == "LOGIN_REQUIRED" && attempt == 0) continue
+            if (status == "LOGIN_REQUIRED") continue
             val reason = YTMusic.at(json, "playabilityStatus", "reason") as? String
             throw Failure(reason ?: "YouTube skladbu odmítl (${status ?: "neznámý stav"}).")
         }
-        throw Failure("YouTube tuhle skladbu odmítl.")
+        throw Failure("YouTube teď chce potvrdit, že nejsi robot. Zkus to za chvíli znovu.")
     }
 
     private suspend fun fetchVisitor(): String {
