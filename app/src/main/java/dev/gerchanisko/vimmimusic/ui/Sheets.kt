@@ -87,7 +87,7 @@ private fun AddToSheet(tracks: List<Track>) {
         LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().clickable { naming = true }.padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).background(Red), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, null) }
+                    Box(Modifier.size(48.dp).background(Red), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, null, tint = OnRed) }
                     Text("Nový playlist", Modifier.padding(start = 12.dp), fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -182,6 +182,25 @@ private fun SettingsSheet() {
             Button({ open.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }, Modifier.fillMaxWidth()) { Text("Importovat playlists.json") }
             OutlinedButton({ save.launch("playlists.json") }, Modifier.fillMaxWidth()) { Text("Exportovat playlists.json", color = Color.White) }
             message?.let { Text(it, fontWeight = FontWeight.SemiBold) }
+            PosterHeading("Vzhled", Modifier.padding(top = 16.dp), 17)
+            Text("Barva celé appky. Klepni a hned se přebarví.", color = Muted, fontSize = 14.sp)
+            ThemePicker(context)
+            PosterHeading("Statistiky poslechu", Modifier.padding(top = 16.dp), 17)
+            Text("Vimmi si pamatuje, co a kdy posloucháš, a v prosinci ti z toho poskládá Tvůj rok (k vidění od 1. prosince do 15. ledna). Ukládá se jen v tomhle telefonu, nikam se neposílá.", color = Muted, fontSize = 14.sp)
+            val year = ListeningStats.recapYear
+            val recap = remember(app.stats.version) { app.stats.recap(year) }
+            recap?.let { Text("V roce $year: ${minuteCount(it.minutes)}, ${it.plays}× přehráno", fontWeight = FontWeight.SemiBold) }
+            if (ListeningStats.recapSeason) Button({ app.sheet = null; app.recap = true }, Modifier.fillMaxWidth()) { Text("Tvůj rok $year") }
+            var clearing by remember { mutableStateOf(false) }
+            OutlinedButton({ clearing = true }, Modifier.fillMaxWidth(), enabled = app.stats.years.isNotEmpty()) {
+                Text("Smazat statistiky", color = MaterialTheme.colorScheme.error)
+            }
+            if (clearing) AlertDialog({ clearing = false },
+                title = { Text("Smazat všechny statistiky poslechu?") },
+                text = { Text("Tvůj rok pak začne od nuly. Playlisty zůstanou.") },
+                confirmButton = { TextButton({ clearing = false; app.stats.clear() }) { Text("Smazat", color = MaterialTheme.colorScheme.error) } },
+                dismissButton = { TextButton({ clearing = false }) { Text("Zrušit", color = Color.White) } })
+            AdminSection()
             PosterHeading("O aplikaci", Modifier.padding(top = 16.dp), 17)
             Text("Verze ${BuildConfig.VERSION_NAME}")
             if (app.updater.release != null) UpdateBanner()

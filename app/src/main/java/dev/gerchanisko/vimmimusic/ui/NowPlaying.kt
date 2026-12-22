@@ -159,8 +159,8 @@ private fun Controls(track: Track, compact: Boolean) {
         GlassButton(Icons.Rounded.SkipPrevious, "Předchozí skladba", size = 60.dp, iconSize = 32.dp, onClick = p::previous)
         Box(contentAlignment = Alignment.Center) {
             GlassButton(if (p.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (p.isPlaying) "Pozastavit" else "Přehrát",
-                size = 82.dp, iconSize = 46.dp, tint = Red, iconTint = if (p.isBuffering) Color.Transparent else Color.White, onClick = p::toggle)
-            if (p.isBuffering) CircularProgressIndicator(Modifier.size(38.dp), color = Color.White)
+                size = 82.dp, iconSize = 46.dp, tint = Red, iconTint = if (p.isBuffering) Color.Transparent else OnRed, onClick = p::toggle)
+            if (p.isBuffering) CircularProgressIndicator(Modifier.size(38.dp), color = OnRed)
         }
         GlassButton(Icons.Rounded.SkipNext, "Další skladba", size = 60.dp, iconSize = 32.dp, onClick = p::next)
         IconButton(p::cycleRepeat, Modifier.semantics {

@@ -73,6 +73,7 @@ fun Root(app: AppState) = CompositionLocalProvider(LocalApp provides app) {
         AnimatedVisibility(app.nowPlaying && app.player.current != null,
             enter = slideInVertically(tween(320)) { it }, exit = slideOutVertically(tween(260)) { it }) { NowPlaying() }
         Sheets()
+        AnimatedVisibility(app.recap, enter = fadeIn(tween(300)) + scaleIn(tween(300), .96f), exit = fadeOut(tween(220))) { RecapScreen() }
         AnimatedVisibility(app.toast != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp),
             enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut()) {
             // při mizení držet poslední text

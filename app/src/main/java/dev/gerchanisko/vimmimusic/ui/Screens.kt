@@ -57,6 +57,7 @@ fun HomeScreen() {
             }
         }
         if (app.updater.release != null) item { UpdateBanner(Modifier.padding(horizontal = 16.dp)) }
+        if (ListeningStats.recapSeason || Admin.bannerAlways) item { RecapBanner(Modifier.padding(horizontal = 16.dp)) }
         val lists = app.library.summaries.filter { it.count > 0 || !it.isLiked }.take(8)
         if (lists.isNotEmpty()) item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -322,7 +323,7 @@ fun SearchScreen() {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SearchKind.entries.forEach { k ->
                 Box(Modifier.heightIn(min = 48.dp).clickable { s.pick(k) }, contentAlignment = Alignment.Center) {
-                    Text(k.title.uppercase(), Modifier.glass(CircleShape, if (s.kind == k) Red else Color.White.copy(alpha = .11f)).padding(horizontal = 16.dp, vertical = 10.dp), style = Label)
+                    Text(k.title.uppercase(), Modifier.glass(CircleShape, if (s.kind == k) Red else Color.White.copy(alpha = .11f)).padding(horizontal = 16.dp, vertical = 10.dp), style = Label, color = if (s.kind == k) OnRed else Color.White)
                 }
             }
         }

@@ -45,11 +45,15 @@ import androidx.compose.ui.unit.sp
 import dev.gerchanisko.vimmimusic.*
 import dev.gerchanisko.vimmimusic.R
 
-// Vzhled „Plakát“ z webu Vimmi: černá, bílá, signální červená, Archivo Black, tvrdé posunuté stíny.
-val Red = Color(0xFFFF3B2A)
-val RedDeep = Color(0xFFE8200F)
-val Ink = Color(0xFF0A0A0A)
-val Surface = Color(0xFF171717)
+// Vzhled „Plakát“ z webu Vimmi: černá, bílá, signální barva, Archivo Black, tvrdé posunuté stíny.
+// Signální barvu a tmavé pozadí bere z motivu vybraného v Nastavení ([Themes]).
+val Red: Color get() = Themes.current.accent
+val RedDeep: Color get() = Themes.current.deep
+val RedDark: Color get() = Themes.current.dark
+/** Text a ikony na signální barvě. */
+val OnRed: Color get() = Themes.current.onAccent
+val Ink: Color get() = Themes.current.background
+val Surface: Color get() = Themes.current.surface
 val Muted = Color(0xFFA8A8A8)
 val Archivo = FontFamily(Font(R.font.archivo_black))
 
@@ -59,10 +63,10 @@ val LocalApp = staticCompositionLocalOf<AppState> { error("bez stavu") }
 fun VimmiTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Red, onPrimary = Color.White, background = Ink, onBackground = Color.White,
+            primary = Red, onPrimary = OnRed, background = Ink, onBackground = Color.White,
             surface = Ink, onSurface = Color.White, onSurfaceVariant = Muted,
-            surfaceContainerLow = Surface, surfaceContainer = Surface, surfaceContainerHigh = Color(0xFF1E1E1E),
-            surfaceContainerHighest = Color(0xFF262626), outline = Color(0xFF4A4A4A), error = Color(0xFFFF8A7E),
+            surfaceContainerLow = Surface, surfaceContainer = Surface, surfaceContainerHigh = Themes.current.elevated,
+            surfaceContainerHighest = Themes.current.elevated, outline = Color(0xFF4A4A4A), error = Color(0xFFFF8A7E),
         ),
         content = { CompositionLocalProvider(LocalContentColor provides Color.White, content = content) },
     )
@@ -130,7 +134,7 @@ fun GlassButton(icon: ImageVector, label: String, modifier: Modifier = Modifier,
 @Composable
 fun PlayShuffle(enabled: Boolean, onShuffle: () -> Unit, onPlay: () -> Unit) {
     GlassButton(Icons.Rounded.Shuffle, "Zamíchat a přehrát", enabled = enabled, onClick = onShuffle)
-    GlassButton(Icons.Rounded.PlayArrow, "Přehrát", size = 60.dp, iconSize = 34.dp, tint = Red, enabled = enabled, onClick = onPlay)
+    GlassButton(Icons.Rounded.PlayArrow, "Přehrát", size = 60.dp, iconSize = 34.dp, tint = Red, iconTint = OnRed, enabled = enabled, onClick = onPlay)
 }
 
 // ---------- obrázky ----------
@@ -154,8 +158,8 @@ fun Cover(url: String?, modifier: Modifier = Modifier, shape: Shape = RoundedCor
 @Composable
 fun PlaylistCover(name: String, cover: String?, modifier: Modifier = Modifier, px: Int = 300) {
     if (name == LIKED) {
-        Box(modifier.clip(RoundedCornerShape(3.dp)).background(Brush.linearGradient(listOf(Red, RedDeep, Color(0xFF730A05)))),
-            contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Favorite, null, Modifier.fillMaxSize(.42f)) }
+        Box(modifier.clip(RoundedCornerShape(3.dp)).background(Brush.linearGradient(listOf(Red, RedDeep, RedDark))),
+            contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Favorite, null, Modifier.fillMaxSize(.42f), tint = OnRed) }
     } else Cover(cover?.let { Covers.url(it, px) }, modifier, placeholder = Icons.AutoMirrored.Rounded.QueueMusic)
 }
 

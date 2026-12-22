@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
         controller?.let(MediaController::releaseFuture)
         controller = null
         state.updater.inForeground = false
+        state.stats.save()
         if (!isChangingConfigurations) state.updater.installIfIdle(state.player.isPlaying)
         super.onStop()
     }

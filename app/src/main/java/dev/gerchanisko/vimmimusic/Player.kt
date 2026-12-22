@@ -34,7 +34,7 @@ import kotlinx.coroutines.runBlocking
  * [StreamResolver] až ve chvíli, kdy se má skladba načíst.
  */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-class PlayerStore(context: Context, private val history: History, private val scope: CoroutineScope) {
+class PlayerStore(context: Context, private val history: History, private val stats: ListeningStats, private val scope: CoroutineScope) {
     var queue by mutableStateOf<List<Track>>(emptyList()); private set
     var index by mutableStateOf(-1); private set
     var isPlaying by mutableStateOf(false); private set
@@ -54,6 +54,8 @@ class PlayerStore(context: Context, private val history: History, private val sc
     private var ordered: List<Track>? = null
     private var retried: String? = null
     private var radioJob: Job? = null
+    /** Zvedá se s každou novou skladbou (i tou samou znovu), pro statistiky. */
+    private var itemToken = 0
 
     val exo: ExoPlayer = run {
         val http = OkHttpDataSource.Factory(StreamResolver.audio).setUserAgent(StreamResolver.AGENT)
@@ -83,6 +85,7 @@ class PlayerStore(context: Context, private val history: History, private val sc
 
             override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
                 sync() // tenhle posluchač přijde dřív než onEvents
+                itemToken++
                 if (item?.mediaId != retried) retried = null
                 current?.let(history::played)
                 prefetch()
@@ -102,8 +105,21 @@ class PlayerStore(context: Context, private val history: History, private val sc
             }
         })
         scope.launch {
+            var lastToken = -1
+            var lastPos = 0L
             while (true) {
-                if (exo.isPlaying) position = exo.currentPosition
+                if (exo.isPlaying) {
+                    val pos = exo.currentPosition
+                    position = pos
+                    val track = current
+                    if (track != null && lastToken == itemToken) {
+                        // zpátky na začátku (opakování, přetočení): nové přehrání
+                        if (pos < 3000 && lastPos > 20_000) stats.restart()
+                        stats.listened(track, itemToken, (pos - lastPos) / 1000.0, duration / 1000.0)
+                    }
+                    lastToken = itemToken
+                    lastPos = pos
+                } else lastToken = -1
                 delay(250)
             }
         }

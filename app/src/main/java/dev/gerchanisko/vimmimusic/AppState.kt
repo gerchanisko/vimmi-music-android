@@ -41,11 +41,17 @@ sealed interface Sheet {
     data class AddTo(val tracks: List<Track>) : Sheet
 }
 
-class AppState(val library: Library, val history: History, val player: PlayerStore, private val scope: CoroutineScope, val updater: AppUpdater) {
+class AppState(val library: Library, val history: History, val player: PlayerStore, private val scope: CoroutineScope, val updater: AppUpdater, val stats: ListeningStats) {
     var tab by mutableStateOf(TabId.Home)
     private val stacks = TabId.entries.associateWith { mutableStateListOf<Screen>() }
     val stack get() = stacks.getValue(tab)
     var nowPlaying by mutableStateOf(false)
+    /** Celoobrazovkový Tvůj rok. */
+    var recap by mutableStateOf(false)
+    /** Vymyšlená čísla z Adminu místo skutečných; null = skutečná. */
+    var recapDemo by mutableStateOf<Recap?>(null)
+
+    fun closeRecap() { recap = false; recapDemo = null }
     var sheet by mutableStateOf<Sheet?>(null)
     var toast by mutableStateOf<String?>(null)
         private set
