@@ -143,7 +143,9 @@ private fun IntroPage(r: Recap) = Column(Modifier.fillMaxSize(), verticalArrange
     Text("TVŮJ ROK", style = display(54), modifier = Modifier.appear(100, Edge.Start))
     Text("${r.year}", style = display(104), color = Red, maxLines = 1, modifier = Modifier.appear(250, Edge.End))
     Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(3.dp).background(Color.White).appear(450, Edge.Start))
-    Text("Co ti letos hrálo, kdy a kolik. Všechno spočítané jen u tebe v telefonu.", fontSize = 19.sp,
+    if (r.demo) DemoBadge(Modifier.padding(bottom = 12.dp).appear(650))
+    Text(if (r.demo) "Vymyšlená čísla na tvých skladbách, jen na vyzkoušení. Skutečné statistiky se nemění."
+        else "Co ti letos hrálo, kdy a kolik. Všechno spočítané jen u tebe v telefonu.", fontSize = 19.sp,
         fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = .8f), modifier = Modifier.appear(600))
 }
 
@@ -304,6 +306,7 @@ fun RecapCard(r: Recap) {
             Text("VIMMI", style = display(14))
             Box(Modifier.padding(horizontal = 6.dp).size(6.dp).background(Red, CircleShape))
             Text("MŮJ ROK ${r.year}", style = Label)
+            if (r.demo) { Spacer(Modifier.weight(1f)); DemoBadge() }
         }
         r.artistsTop.firstOrNull()?.cover?.let { id ->
             Box(Modifier.fillMaxWidth().height(170.dp)) {
@@ -468,3 +471,8 @@ fun RecapBanner(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** „UKÁZKA“ na vymyšlených číslech, ať se ukázka nikdy nevydává za skutečnost. */
+@Composable
+fun DemoBadge(modifier: Modifier = Modifier) =
+    Text("UKÁZKA", modifier.background(Red).padding(horizontal = 10.dp, vertical = 5.dp), style = Label.copy(letterSpacing = 2.sp), color = OnRed)

@@ -66,9 +66,18 @@ class RecapTest {
         assertEquals(true, dev.gerchanisko.vimmimusic.ui.Admin.unlock(app, System.getenv("VIMMI_ADMIN") ?: return))
         assertEquals(true, dev.gerchanisko.vimmimusic.ui.Admin.unlocked)
         dev.gerchanisko.vimmimusic.ui.Admin.lock(app)
-        val demo = ListeningStats.demo(listOf(song, song.copy(id = "b2", artist = "Jiná", artists = emptyList())), 2026)!!
+        val tracks = listOf(song, song.copy(id = "b2", artist = "Jiná", artists = emptyList()))
+        val today = java.time.LocalDate.of(2026, 12, 22)
+        val demo = ListeningStats.demo(tracks, 2026, java.time.LocalDate.of(2026, 12, 14), today)!!
         assertEquals(listOf("Kapela", "Host", "Jiná").sorted(), demo.artistsTop.map { it.name }.sorted())
         assertEquals(21, demo.peakHour)
+        assertEquals("od instalace 14. 12. do 22. 12.", 9, demo.days)
+        assertEquals(9 * 41, demo.minutes)
+        assertEquals(true, demo.demo)
+        val day = demo.topDay!!
+        assert(!day.isBefore(java.time.LocalDate.of(2026, 12, 14)) && !day.isAfter(today)) { "nejsilnější den $day mimo dobu s appkou" }
+        // instalace loni: počítá se jen letošek
+        assertEquals(356, ListeningStats.demo(tracks, 2026, java.time.LocalDate.of(2025, 5, 1), today)!!.days)
     }
 
     @Test fun shoot() {

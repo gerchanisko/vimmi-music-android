@@ -105,7 +105,9 @@ fun AdminSection() {
         Button({ app.sheet = null; app.recap = true }, Modifier.fillMaxWidth()) { Text("Tvůj rok $year kdykoli") }
         OutlinedButton({
             val tracks = app.history.tracks + app.library.liked
-            val demo = ListeningStats.demo(tracks, year)
+            val installed = java.time.Instant.ofEpochMilli(context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime)
+                .atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            val demo = ListeningStats.demo(tracks, year, listOfNotNull(installed, app.stats.firstDay).min())
             if (demo == null) note = "Na ukázku potřebuju aspoň jednu skladbu v Naposledy hraných nebo v Oblíbených."
             else { note = null; app.recapDemo = demo; app.sheet = null; app.recap = true }
         }, Modifier.fillMaxWidth()) { Text("Tvůj rok s ukázkovými daty", color = Color.White) }

@@ -81,6 +81,9 @@ class ListeningStats(private val file: File) {
         lastSave = System.currentTimeMillis()
     }
 
+    /** První den, kdy se něco počítalo, nebo null. */
+    val firstDay: LocalDate? get() = years.values.mapNotNull { y -> y.first?.let { runCatching { LocalDate.parse(it) }.getOrNull() } }.minOrNull()
+
     /** Uložený soubor, jak je (pro Admin). */
     fun export(): String { dirty = true; save(); return toJson().toString(2) }
 
@@ -166,11 +169,20 @@ class ListeningStats(private val file: File) {
     }
 
     companion object {
-        /** Vymyšlený rok na těchhle skladbách, na vyzkoušení obrazovek (Admin). */
-        fun demo(tracks: List<Track>, year: Int): Recap? {
+        /**
+         * Vymyšlený rok na těchhle skladbách, na vyzkoušení obrazovek (Admin). Velký jen tak,
+         * jak dlouho appka v telefonu opravdu je (`installed`), zhruba 40 minut denně.
+         */
+        fun demo(tracks: List<Track>, year: Int, installed: LocalDate, today: LocalDate = LocalDate.now()): Recap? {
             val picked = tracks.distinctBy { it.id }.take(12)
             if (picked.isEmpty()) return null
-            val songs = picked.mapIndexed { i, t -> val plays = maxOf(48 - i * 4, 3); Recap.Song(t, plays, plays * 3 + 7) }
+            val since = maxOf(installed, LocalDate.of(year, 1, 1)).coerceAtMost(today)
+            val days = (java.time.temporal.ChronoUnit.DAYS.between(since, today) + 1).toInt().coerceAtLeast(1)
+            val minutes = days * 41
+            val plays = maxOf(minutes * 10 / 36, picked.size)
+            // nejhranější skladba má zhruba desetinu přehrání, další míň a míň
+            val top = maxOf(plays / 10, 3)
+            val songs = picked.mapIndexed { i, t -> val n = maxOf(top - i * maxOf(top / 8, 1), 1); Recap.Song(t, n, n * 7 / 2) }
             val byArtist = LinkedHashMap<String, IntArray>()
             songs.forEach { s -> artistsOf(s.track).forEach { n -> byArtist.getOrPut(n) { IntArray(2) }.let { it[0] += s.plays; it[1] += s.minutes } } }
             val artists = byArtist.entries.sortedByDescending { it.value[1] }.take(5)
@@ -179,8 +191,9 @@ class ListeningStats(private val file: File) {
             val hours = List(24) { h ->
                 Math.exp(-Math.pow(h - 21.0, 2.0) / 6) * 5400 + Math.exp(-Math.pow(h - 12.5, 2.0) / 3) * 2200 + 120
             }
-            return Recap(year, songs.sumOf { it.minutes } * 9, songs.sumOf { it.plays } * 9, songs.size * 37,
-                maxOf(byArtist.size * 11, 1), 214, songs.take(5), picked, artists, 21, hours, LocalDate.of(year, 7, 18), 287)
+            return Recap(year, minutes, plays, minOf(plays, maxOf(picked.size, plays / 3)), maxOf(byArtist.size, 1), days,
+                songs.take(5), picked, artists, 21, hours, since.plusDays((days * 2 / 3).toLong()).coerceAtMost(today),
+                if (days == 1) minutes else 41 * 5 / 2, demo = true)
         }
 
         fun artistsOf(track: Track): List<String> =
@@ -216,6 +229,8 @@ data class Recap(
     val hours: List<Double>,
     val topDay: LocalDate?,
     val topDayMinutes: Int,
+    /** Vymyšlená čísla z Adminu, označená na každé obrazovce. */
+    val demo: Boolean = false,
 ) {
     data class Song(val track: Track, val plays: Int, val minutes: Int)
     data class Artist(val name: String, val plays: Int, val minutes: Int, val cover: String?)
